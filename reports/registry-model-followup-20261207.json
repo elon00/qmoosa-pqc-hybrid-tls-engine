@@ -1,0 +1,14 @@
+{
+  "production_ready": false,
+  "scope": "Correct generated registry-only model, strict failure propagation and truthful deployment guard",
+  "review_fixes": [
+    "Remove unsupported mint/payment/supply model",
+    "Initialize pending owner to zero and model nomination",
+    "Use actual authorization/key/lock registry update and rollback",
+    "Remove pytest-to-unittest failure masking",
+    "Propagate Cargo check errors",
+    "Replace deployment Ready echo with an unimplemented-release block"
+  ],
+  "new_head_ci": "PENDING",
+  "shared_model_source_blob": "92bb58f426d25705bd79c047cd645b111cba58b3"
+}

@@ -1,0 +1,26 @@
+name: Base contract implementation regressions
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify manually reviewed implementation identity
+        run: python scripts/check_contract_binding.py
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.9.0
+      - name: Execute Solidity regressions and fuzz cases
+        run: forge test -vvv

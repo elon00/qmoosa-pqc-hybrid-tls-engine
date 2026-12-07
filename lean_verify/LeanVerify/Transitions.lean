@@ -1,15 +1,36 @@
 import LeanVerify.State
 namespace LeanVerify
-def qmoosa_pqc_hybrid_tls_engineMint (st : ContractState) (amount msgValue : Nat) : Option ContractState :=
-  if st.locked != 1 then none
-  else if amount = 0 then none
-  else if msgValue < amount * qmoosa_pqc_hybrid_tls_engineUnitCostWei then none
-  else if st.totalSupply + amount > qmoosa_pqc_hybrid_tls_engineMaxCap then none
-  else some { st with
-    totalSupply := st.totalSupply + amount,
-    senderBalance := st.senderBalance + amount }
 
-def qmoosa_pqc_hybrid_tls_engineAcceptOwner (st : ContractState) (caller : Nat) : Option ContractState :=
-  if caller = 0 || caller != st.pendingOwner then none
-  else some { st with owner := caller, pendingOwner := 0 }
+def enterUpdate (st : ContractState) (caller : Caller) : CallResult :=
+  if caller.address = st.owner then
+    if st.locked = 1 then .ok { st with locked := 2 }
+    else .error .reentrancyDetected
+  else .error .unauthorized
+
+def commitUpdate (entered : ContractState) (key : RegistryKey)
+    (value : Payload) : ContractState :=
+  { entered with
+    locked := 1
+    registry := fun other => if other = key then value else entered.registry other }
+
+def updateState (st : ContractState) (caller : Caller)
+    (key : RegistryKey) (value : Payload) : CallResult :=
+  match enterUpdate st caller with
+  | .error err => .error err
+  | .ok entered =>
+      if key = 0 then .error .invalidParameter
+      else .ok (commitUpdate entered key value)
+
+def transferOwnership (st : ContractState) (caller : Caller)
+    (nextOwner : Address) : CallResult :=
+  if caller.address = st.owner then
+    if nextOwner = 0 then .error .zeroAddress
+    else .ok { st with pendingOwner := nextOwner }
+  else .error .unauthorized
+
+def acceptOwnership (st : ContractState) (caller : Caller) : CallResult :=
+  if caller.address = st.pendingOwner then
+    .ok { st with owner := caller.address, pendingOwner := 0 }
+  else .error .unauthorized
+
 end LeanVerify

@@ -1,9 +1,20 @@
--- Grounded in qmoosa-pqc-hybrid-tls-engine (contracts/core/BaseDappContract.sol, contracts/interfaces/IBaseDapp.sol, test/BaseDappContract.t.sol, tests/reality_check_harness.py)
+import Std
 namespace LeanVerify
-def qmoosa_pqc_hybrid_tls_engineUnitCostWei : Nat := 100000
-def qmoosa_pqc_hybrid_tls_engineMaxCap : Nat := 10000
-def qmoosa_pqc_hybrid_tls_engineDecimals : Nat := 18
-inductive QmoosaPqcHybridTlsEngineErr where
-  | ok | unauthorized | reentrancyDetected | zeroAddress | underpaid | capExceeded
+
+abbrev Address := Fin (2 ^ 160)
+abbrev RegistryKey := Fin (2 ^ 256)
+abbrev Payload := List UInt8
+abbrev Registry := RegistryKey → Payload
+
+structure Caller where
+  address : Address
+  nonzero : address ≠ 0
+
+inductive CallError where
+  | unauthorized
+  | reentrancyDetected
+  | invalidParameter
+  | zeroAddress
   deriving Repr, DecidableEq
+
 end LeanVerify

@@ -71,7 +71,7 @@ jobs:
       - name: Lint & Syntax Check
         run: python -m compileall -q .
       - name: Run test suite
-        run: if [ -d "tests" ]; then pytest -q || python -m unittest discover -s tests; fi
+        run: if [ -d "tests" ]; then python -m pytest -q; fi
 
   rust-solana-ci:
     name: Rust & Solana Program Gate
@@ -83,7 +83,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Cargo Check & Test
         run: |
-          if [ -f "Cargo.toml" ]; then cargo check --all-targets && cargo test; fi
+          if [ -f "Cargo.toml" ]; then
+            cargo check --all-targets
+            cargo test
+          fi
           if [ -f "program/Cargo.toml" ]; then cargo test --manifest-path program/Cargo.toml; fi
 
   blockchain-smart-contract-ci:
@@ -112,7 +115,7 @@ jobs:
         if: ${{ needs.detect-stacks.outputs.has_foundry == 'true' }}
         uses: foundry-rs/foundry-toolchain@v1
         with:
-          version: nightly
+          version: v1.9.0
       - name: Run Forge Tests
         if: ${{ needs.detect-stacks.outputs.has_foundry == 'true' }}
         run: forge test -vvv
