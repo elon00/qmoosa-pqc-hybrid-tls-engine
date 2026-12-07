@@ -70,14 +70,18 @@ jobs:
       - uses: actions/setup-node@v4
         if: ${{ hashFiles('package.json') != '' }}
         with:
-          node-version: "20"
+          node-version: "24.19.0"
       - name: Node / Web3 Tests
         if: ${{ hashFiles('package.json') != '' }}
         run: |
-          node -e "const fs=require('fs'),cp=require('child_process'),path=require('path'),p=JSON.parse(fs.readFileSync('package.json','utf8'));const deps={...p.dependencies,...p.devDependencies};for(const v of Object.values(deps)){const m=typeof v==='string'&&v.match(/^file:\.\.\/([A-Za-z0-9._-]+)$/);if(m&&!fs.existsSync('../'+m[1])){const sib=path.resolve('..',m[1]);cp.execSync('git clone --depth 1 https://github.com/elon00/'+m[1]+'.git '+sib,{stdio:'inherit'});cp.execSync('npm install --legacy-peer-deps',{cwd:sib,stdio:'inherit'});cp.execSync('npm run build --if-present',{cwd:sib,stdio:'inherit'});}}"
-          if [ -f "package-lock.json" ]; then npm ci || npm ci --legacy-peer-deps || npm install --legacy-peer-deps; else npm install --legacy-peer-deps; fi
-          if grep -q '"@playwright/test"' package.json; then npx playwright install --with-deps chromium; fi
-          if node -e "const s=(require('./package.json').scripts||{}); process.exit(s.test && !s.test.includes('no test specified') ? 0 : 1)"; then npm test; else npm run build --if-present; npm run typecheck --if-present; fi
+          git init -q ../qmoosa-pqc-hybrid-tls-protocol
+          git -C ../qmoosa-pqc-hybrid-tls-protocol remote add origin https://github.com/elon00/qmoosa-pqc-hybrid-tls-protocol.git
+          git -C ../qmoosa-pqc-hybrid-tls-protocol fetch --depth=1 origin f2e2a73688849190ee231bf887a2dbcc29324eda
+          git -C ../qmoosa-pqc-hybrid-tls-protocol checkout --detach FETCH_HEAD
+          npm --prefix ../qmoosa-pqc-hybrid-tls-protocol ci
+          npm --prefix ../qmoosa-pqc-hybrid-tls-protocol run build
+          npm ci
+          npm test
       - uses: dtolnay/rust-toolchain@stable
         if: ${{ hashFiles('Cargo.toml', 'program/Cargo.toml') != '' }}
       - name: Rust / Solana Tests

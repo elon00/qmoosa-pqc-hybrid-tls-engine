@@ -1,0 +1,18 @@
+{
+  "production_ready": false,
+  "source_snapshot": "ed9c978159873fb446e9b4488dbfb2d2a72686d9",
+  "declared_node": ">=24.19.0",
+  "fix": "Run generic CI on the declared minimum supported runtime and install the exact pinned protocol dependency with npm ci",
+  "preserved_security_requirements": [
+    "X25519MLKEM768 exact negotiation",
+    "TLS 1.3 only",
+    "server certificate and hostname authentication",
+    "classical and protocol downgrade rejection",
+    "nonce bounds and RFC 8448 vectors"
+  ],
+  "previous_evidence": {
+    "dedicated_node24": "PASS from audited existing run",
+    "generic_node20_and22": "FAIL in authenticated TLS negotiation; no test weakened"
+  },
+  "updated_ci": "PENDING"
+}
