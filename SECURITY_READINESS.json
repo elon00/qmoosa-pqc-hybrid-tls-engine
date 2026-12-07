@@ -1,0 +1,24 @@
+{
+  "status": "BLOCKED",
+  "production_ready": false,
+  "executed_evidence": {
+    "node_tests": {
+      "head": "2a1cd92b2a06534d8bfab1548a7da72193798f26",
+      "run": "https://github.com/elon00/qmoosa-pqc-hybrid-tls-engine/actions/runs/47774205714",
+      "passed": 29,
+      "failed": 0
+    },
+    "shared_registry_model": {
+      "source_blob": "92bb58f426d25705bd79c047cd645b111cba58b3",
+      "theorems": 19,
+      "foundry_tests": 11,
+      "reference": "https://github.com/elon00/entropy/actions/runs/47768808407"
+    }
+  },
+  "blockers": [
+    "Fresh CI for this registry-model and workflow correction remains required",
+    "The registry specification is an abstract manual mapping, not a formal TLS or EVM-bytecode proof",
+    "Complete dApp/runtime integration, deployment adapters, real deployment evidence and independent security review remain outstanding",
+    "NIST known-answer vector coverage and operational certificate lifecycle review remain outstanding"
+  ]
+}

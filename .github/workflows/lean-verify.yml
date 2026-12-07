@@ -2,22 +2,39 @@ name: Lean 4 Formal Verification
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   verify-proofs:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Install Elan & Lean 4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check exact contract source binding
+        run: python scripts/check_contract_binding.py
+      - name: Build and semantically audit all project declarations
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean_verify
-
-      - name: Build & Verify All Theorems
+          axiom-audit: true
+          axiom-audit-root: LeanVerify
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
+      - name: Replay declarations in a fresh kernel environment
         working-directory: lean_verify
-        run: lake build
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          ulimit -s 65536
+          lake env leanchecker --fresh LeanVerify
+      - name: Check refinement scope and theorem dependencies
+        working-directory: lean_verify
+        run: |
+          lake env lean -DautoImplicit=false LeanVerify/Refinement.lean
+          lake env lean -DautoImplicit=false LeanVerify/Theorems.lean

@@ -1,12 +1,20 @@
+import Std
 namespace LeanVerify
 
-structure Wallet where
-  balance : Nat
-  deriving Repr, DecidableEq
+abbrev Address := Fin (2 ^ 160)
+abbrev RegistryKey := Fin (2 ^ 256)
+abbrev Payload := List UInt8
+abbrev Registry := RegistryKey → Payload
 
-structure ProtocolState where
-  totalSupply : Nat
-  vaultBalance : Nat
+structure Caller where
+  address : Address
+  nonzero : address ≠ 0
+
+inductive CallError where
+  | unauthorized
+  | reentrancyDetected
+  | invalidParameter
+  | zeroAddress
   deriving Repr, DecidableEq
 
 end LeanVerify

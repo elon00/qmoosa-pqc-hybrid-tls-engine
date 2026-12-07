@@ -2,6 +2,7 @@
 pragma solidity ^0.8.20;
 
 import "../contracts/core/BaseDappContract.sol";
+import "../contracts/interfaces/IBaseDapp.sol";
 
 // Minimal Foundry Test interface for zero-dependency standalone execution
 abstract contract Test {
@@ -35,7 +36,7 @@ contract BaseDappContractTest is Test {
             revert("Expected ZeroAddress() revert");
         } catch (bytes memory lowLevelData) {
             bytes4 selector = bytes4(lowLevelData);
-            assertEq(selector, BaseDappContract.ZeroAddress.selector);
+            assertEq(selector, IBaseDapp.ZeroAddress.selector);
         }
     }
 }

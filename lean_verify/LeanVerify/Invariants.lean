@@ -1,18 +1,23 @@
-import LeanVerify.Types
 import LeanVerify.Transitions
-
 namespace LeanVerify
 
--- Invariant 1: Withdrawing valid funds strictly conserves total value
-theorem withdraw_conserves_funds (w : Wallet) (amount : Nat) (h : amount ≤ w.balance) :
-    (withdraw w amount).balance + amount = w.balance := by
-  unfold withdraw
-  exact Nat.sub_add_cancel h
+def OwnerNonzero (st : ContractState) : Prop := st.owner ≠ 0
+def Idle (st : ContractState) : Prop := st.locked = 1
 
--- Invariant 2: Depositing followed by withdrawing the exact amount restores original balance
-theorem deposit_withdraw_identity (w : Wallet) (amount : Nat) :
-    (withdraw (deposit w amount) amount).balance = w.balance := by
-  unfold withdraw deposit
-  exact Nat.add_sub_cancel w.balance amount
+theorem initial_owner_nonzero (creator : Caller) :
+    OwnerNonzero (initialState creator) := by
+  exact creator.nonzero
+
+theorem initial_lock_idle (creator : Caller) :
+    Idle (initialState creator) := by
+  rfl
+
+theorem initial_pending_owner_zero (creator : Caller) :
+    (initialState creator).pendingOwner = 0 := by
+  rfl
+
+theorem initial_registry_empty (creator : Caller) (key : RegistryKey) :
+    (initialState creator).registry key = [] := by
+  rfl
 
 end LeanVerify

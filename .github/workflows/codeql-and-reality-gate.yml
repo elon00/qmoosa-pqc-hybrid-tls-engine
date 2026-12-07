@@ -70,10 +70,16 @@ jobs:
       - uses: actions/setup-node@v4
         if: ${{ hashFiles('package.json') != '' }}
         with:
-          node-version: "20"
+          node-version: "24.19.0"
       - name: Node / Web3 Tests
         if: ${{ hashFiles('package.json') != '' }}
         run: |
+          git init -q ../qmoosa-pqc-hybrid-tls-protocol
+          git -C ../qmoosa-pqc-hybrid-tls-protocol remote add origin https://github.com/elon00/qmoosa-pqc-hybrid-tls-protocol.git
+          git -C ../qmoosa-pqc-hybrid-tls-protocol fetch --depth=1 origin f2e2a73688849190ee231bf887a2dbcc29324eda
+          git -C ../qmoosa-pqc-hybrid-tls-protocol checkout --detach FETCH_HEAD
+          npm --prefix ../qmoosa-pqc-hybrid-tls-protocol ci
+          npm --prefix ../qmoosa-pqc-hybrid-tls-protocol run build
           npm ci
           npm test
       - uses: dtolnay/rust-toolchain@stable
